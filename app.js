@@ -1,1 +1,300 @@
-const $=s=>document.querySelector(s),text=$("#text"),state=$("#state"),audio=$("#audio");let recorder,parts=[],blob=null,url=null,samples=[];text.addEventListener("input",()=>{$("#count").textContent=[...text.value].length;$("#save").disabled=!blob||!text.value.trim()});$("#speak").onclick=()=>{if(!text.value.trim())return;if(!("speechSynthesis"in window)){state.textContent="Speech synthesis unavailable.";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text.value);u.lang="und";speechSynthesis.speak(u);state.textContent="Browser test only; Yezidi pronunciation is not verified."};$("#record").onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error();let stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);parts=[];recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};recorder.onstop=()=>{blob=new Blob(parts,{type:recorder.mimeType||"audio/webm"});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);audio.src=url;audio.hidden=false;$("#save").disabled=!text.value.trim();stream.getTracks().forEach(t=>t.stop());state.textContent="Listen to your recording, then save it with its transcript."};recorder.start();$("#record").disabled=true;$("#stop").disabled=false;state.textContent="Recording… speak naturally and clearly."}catch(e){state.textContent="Microphone unavailable. Allow microphone access and use HTTPS."}};$("#stop").onclick=()=>{if(recorder?.state==="recording")recorder.stop();$("#record").disabled=false;$("#stop").disabled=true};$("#save").onclick=()=>{if(!blob||!text.value.trim())return;samples.push({text:text.value.trim(),blob:blob,type:blob.type});let d=document.createElement("div");d.className="sample";d.dir="auto";d.textContent=samples.length+". "+text.value.trim();$("#samples").append(d);blob=null;audio.hidden=true;$("#save").disabled=true;$("#export").disabled=false;state.textContent="Saved locally in this page. Export your samples for backup."};$("#export").onclick=()=>{let manifest=[];samples.forEach((s,i)=>{let ext=s.type.includes("mp4")?"m4a":"webm",name="sample-"+String(i+1).padStart(4,"0")+"."+ext;manifest.push({file:name,text:s.text,mimeType:s.type});let a=document.createElement("a"),u=URL.createObjectURL(s.blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});let b=new Blob([JSON.stringify({project:"Yezidi Voice AI",note:"Have every transcript reviewed by a fluent Yezidi speaker.",samples:manifest},null,2)],{type:"application/json"}),a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="metadata.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);state.textContent="Audio files and metadata download started. Keep them together."};
+const $ = (selector) => document.querySelector(selector);
+const textInput = $("#text");
+const state = $("#state");
+const preview = $("#audio");
+const samplesEl = $("#samples");
+
+let recorder = null;
+let stream = null;
+let chunks = [];
+let currentBlob = null;
+let currentUrl = null;
+let samples = [];
+let recordingStartedAt = 0;
+
+const DB_NAME = "yezidi-voice-ai";
+const STORE = "samples";
+let dbPromise;
+
+function setState(message) {
+  state.textContent = message;
+}
+function updateButtons() {
+  $("#save").disabled = !currentBlob || !textInput.value.trim();
+  $("#export").disabled = samples.length === 0;
+  $("#clear").disabled = samples.length === 0;
+}
+function openDatabase() {
+  if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB unavailable"));
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE)) {
+        const store = database.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+        store.createIndex("createdAt", "createdAt");
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Database open failed"));
+  });
+  return dbPromise;
+}
+async function loadSamples() {
+  try {
+    const database = await openDatabase();
+    const rows = await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE, "readonly").objectStore(STORE).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+    samples = rows.sort((a, b) => a.createdAt - b.createdAt);
+    renderSamples();
+    updateButtons();
+  } catch (error) {
+    setState("𐺢𐺦𐺩𐺢𐺣𐺣𐺞");
+  }
+}
+function renderSamples() {
+  samplesEl.replaceChildren();
+  samples.forEach((sample, index) => {
+    const row = document.createElement("div");
+    row.className = "sample";
+    const transcript = document.createElement("div");
+    transcript.className = "sample-text";
+    transcript.dir = "auto";
+    transcript.textContent = String(index + 1) + ". " + sample.text;
+    const player = document.createElement("audio");
+    player.controls = true;
+    player.preload = "none";
+    const url = URL.createObjectURL(sample.blob);
+    player.src = url;
+    player.addEventListener("emptied", () => URL.revokeObjectURL(url), { once: true });
+    row.append(transcript, player);
+    samplesEl.append(row);
+  });
+}
+textInput.addEventListener("input", () => {
+  $("#count").textContent = String([...textInput.value].length);
+  updateButtons();
+});
+
+$("#speak").addEventListener("click", () => {
+  const value = textInput.value.trim();
+  if (!value) return;
+  if (!("speechSynthesis" in window)) {
+    setState("𐺇𐺦𐺢");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(value);
+  utterance.lang = "und";
+  window.speechSynthesis.speak(utterance);
+  setState("𐺑𐺨𐺢𐺟");
+});
+
+$("#record").addEventListener("click", async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error("Recording unsupported");
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+    const mimeType = preferred.find(type => MediaRecorder.isTypeSupported(type));
+    recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    chunks = [];
+    recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+    recorder.onerror = () => {
+      setState("𐺟𐺣𐺧");
+      stopTracks();
+      $("#record").disabled = false;
+      $("#stop").disabled = true;
+    };
+    recorder.onstop = () => {
+      currentBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(currentBlob);
+      preview.src = currentUrl;
+      preview.hidden = false;
+      updateButtons();
+      stopTracks();
+      setState("𐺋𐺦𐺑𐺄");
+    };
+    recordingStartedAt = Date.now();
+    recorder.start();
+    $("#record").disabled = true;
+    $("#stop").disabled = false;
+    setState("𐺢𐺦𐺢𐺟");
+  } catch (error) {
+    stopTracks();
+    setState("𐺑𐺦𐺍𐺨");
+  }
+});
+function stopTracks() {
+  if (stream) stream.getTracks().forEach(track => track.stop());
+  stream = null;
+}
+$("#stop").addEventListener("click", () => {
+  if (recorder?.state === "recording") recorder.stop();
+  $("#record").disabled = false;
+  $("#stop").disabled = true;
+});
+
+$("#save").addEventListener("click", async () => {
+  const transcript = textInput.value.trim();
+  if (!currentBlob || !transcript) return;
+  try {
+    const database = await openDatabase();
+    const record = {
+      text: transcript,
+      blob: currentBlob,
+      mimeType: currentBlob.type,
+      durationMs: Math.max(0, Date.now() - recordingStartedAt),
+      createdAt: Date.now()
+    };
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction(STORE, "readwrite");
+      transaction.objectStore(STORE).add(record);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error || new Error("Save aborted"));
+    });
+    currentBlob = null;
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    if (currentUrl) URL.revokeObjectURL(currentUrl);
+    currentUrl = null;
+    await loadSamples();
+    setState("𐺈𐺀𐺛");
+  } catch (error) {
+    setState("𐺙𐺌𐺍𐺢𐺌𐺞");
+  }
+});
+
+$("#export").addEventListener("click", async () => {
+  if (!samples.length) return;
+  try {
+    const zip = await createExportBundle(samples);
+    const url = URL.createObjectURL(zip);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "yezidi-voice-dataset.zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    setState("𐺡𐺌𐺠");
+  } catch (error) {
+    setState("𐺙𐺌𐺍𐺢𐺌𐺞");
+  }
+});
+
+$("#clear").addEventListener("click", async () => {
+  if (!window.confirm("𐺆𐺌𐺢𐺀𐺟؟")) return;
+  try {
+    const database = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction(STORE, "readwrite");
+      transaction.objectStore(STORE).clear();
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    samples = [];
+    renderSamples();
+    updateButtons();
+    setState("𐺇𐺦𐺢");
+  } catch (error) {
+    setState("𐺙𐺌𐺍𐺢𐺌𐺞");
+  }
+});
+
+async function createExportBundle(records) {
+  const files = [];
+  const encoder = new TextEncoder();
+  const manifest = {
+    project: "Yezidi Voice AI",
+    format: "one transcript per audio file",
+    samples: []
+  };
+  for (let i = 0; i < records.length; i++) {
+    const sample = records[i];
+    const ext = sample.mimeType.includes("mp4") ? "m4a" :
+      sample.mimeType.includes("ogg") ? "ogg" :
+      sample.mimeType.includes("wav") ? "wav" : "webm";
+    const filename = "audio/sample-" + String(i + 1).padStart(4, "0") + "." + ext;
+    const bytes = new Uint8Array(await sample.blob.arrayBuffer());
+    files.push({ name: filename, bytes });
+    manifest.samples.push({
+      id: i + 1,
+      file: filename,
+      text: sample.text,
+      mimeType: sample.mimeType,
+      durationMs: sample.durationMs || null,
+      createdAt: new Date(sample.createdAt).toISOString()
+    });
+  }
+  files.push({ name: "metadata.json", bytes: encoder.encode(JSON.stringify(manifest, null, 2)) });
+  return new Blob([buildZip(files)], { type: "application/zip" });
+}
+
+// Minimal ZIP writer using uncompressed (STORE) entries and CRC-32.
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crc32(data) {
+  let crc = 0xFFFFFFFF;
+  for (const byte of data) crc = crcTable[(crc ^ byte) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function buildZip(files) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const data = file.bytes;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, name.length, true);
+    local.set(name, 30);
+    localParts.push(local, data);
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    central.set(name, 46);
+    centralParts.push(central);
+    offset += local.length + data.length;
+  }
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...localParts, ...centralParts, end]);
+}
+
+loadSamples();
