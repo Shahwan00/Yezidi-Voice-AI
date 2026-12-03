@@ -1,3 +1,36 @@
+const YEZIDI_ALPHABET = [
+  "𐺀", "𐺁", "𐺃", "𐺂", "𐺄", "𐺕", "𐺉", "𐺊", "𐺆", "𐺇",
+  "𐺈", "𐺍", "𐺎", "𐺏", "𐺑", "𐺒", "𐺋", "𐺐", "𐺝", "𐺟",
+  "𐺞", "𐺦", "𐺩", "𐺠", "𐺰", "𐺡", "𐺢", "𐺥", "𐺣", "𐺣𐺣",
+  "𐺤", "𐺱", "𐺨", "𐺌", "𐺜", "𐺙", "𐺛", "𐺧", "𐺗", "𐺘"
+];
+const alphabetGrid = document.querySelector("#alphabetGrid");
+if (alphabetGrid) {
+  YEZIDI_ALPHABET.forEach((letter, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "letter-card";
+    button.setAttribute("aria-label", letter);
+    const number = document.createElement("span");
+    number.className = "letter-number";
+    number.textContent = String(index + 1).padStart(2, "0");
+    const glyph = document.createElement("span");
+    glyph.className = "letter-glyph";
+    glyph.textContent = letter;
+    button.append(number, glyph);
+    button.addEventListener("click", () => {
+      const field = document.querySelector("#text");
+      if (!field) return;
+      const start = field.selectionStart ?? field.value.length;
+      const end = field.selectionEnd ?? field.value.length;
+      field.setRangeText(letter, start, end, "end");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+    });
+    alphabetGrid.append(button);
+  });
+}
+
 const $ = (selector) => document.querySelector(selector);
 const textInput = $("#text");
 const state = $("#state");
