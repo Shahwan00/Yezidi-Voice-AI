@@ -170,7 +170,7 @@ function yezidiToKurmanji(text) {
   const chars = [...String(text || "").normalize("NFC")];
   let output = "";
   for (let i = 0; i < chars.length;) {
-    if (/\\s/u.test(chars[i])) {
+    if (/\s/u.test(chars[i])) {
       output += " ";
       i++;
       continue;
@@ -180,24 +180,37 @@ function yezidiToKurmanji(text) {
     output += YEZIDI_TO_KURMANJI.get(match);
     i += [...match].length;
   }
-  return output.replace(/\\s+/gu, " ").trim();
+  return output.replace(/\s+/gu, " ").trim();
 }
 
 function findKurmanjiVoice() {
   if (!("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find(voice => /^ku([_-]|$)/i.test(voice.lang)) || null;
+  return window.speechSynthesis.getVoices().find(voice => /^ku([_-]|$)/i.test(voice.lang)) || null;
 }
 
-function playSavedText() {
+async function waitForKurmanjiVoice() {
+  const existing = findKurmanjiVoice();
+  if (existing) return existing;
+  return new Promise(resolve => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.speechSynthesis.removeEventListener("voiceschanged", check);
+      resolve(findKurmanjiVoice());
+    };
+    const check = () => { if (findKurmanjiVoice()) finish(); };
+    window.speechSynthesis.addEventListener("voiceschanged", check);
+    setTimeout(finish, 1200);
+    window.speechSynthesis.getVoices();
+  });
+}
+
+async function playSavedText() {
   const original = String(textInput.value || "").normalize("NFC").trim();
   if (!original) return;
   const kurmanjiText = yezidiToKurmanji(original);
-  if (kurmanjiText === null) {
-    setState("𐺑𐺦𐺍𐺨");
-    return;
-  }
-  if (!kurmanjiText) {
+  if (kurmanjiText === null || !kurmanjiText) {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
@@ -205,14 +218,14 @@ function playSavedText() {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(kurmanjiText);
-  utterance.lang = "ku";
-  const voice = findKurmanjiVoice();
+  const voice = await waitForKurmanjiVoice();
   if (!voice) {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(kurmanjiText);
+  utterance.lang = voice.lang || "ku";
   utterance.voice = voice;
   utterance.onstart = () => setState("𐺏𐺌𐺡𐺀𐺢");
   utterance.onend = () => setState("𐺇𐺦𐺢");
