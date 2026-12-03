@@ -25,3 +25,15 @@ footer{display:flex;justify-content:space-between;color:#8b9bb4;font-size:14px;p
 footer span{font-size:17px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:500px){.shell{padding:20px 13px}.panel{padding:16px}h1{font-size:24px}.sample{flex-direction:column;align-items:stretch}}
+
+.alphabet-panel{border-color:#53617b}
+.alphabet-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.letter-card{min-height:88px;padding:8px 5px;background:#0d1526;border:1px solid #394966;color:#f5f6fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.letter-card:hover{background:#263650;border-color:#79e0c1}
+.letter-number{font:11px/1 system-ui,sans-serif;color:#9aa8bd}
+.letter-glyph{font:34px/1.35 'Noto Serif Yezidi',serif;color:#d9ccff}
+.alphabet-audio{border-top:1px solid #2b3a54;margin-top:20px;padding-top:16px}
+.audio-heading{font:20px 'Noto Serif Yezidi',serif;color:#e6dcff}
+#alphabetAudio{width:100%;margin-top:10px}
+#alphabetAudio:disabled{opacity:.35}
+@media(max-width:500px){.alphabet-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.letter-card{min-height:78px}.letter-glyph{font-size:30px}}
