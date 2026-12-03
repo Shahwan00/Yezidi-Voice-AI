@@ -26,6 +26,15 @@ if (alphabetGrid) {
       field.setRangeText(letter, start, end, "end");
       field.dispatchEvent(new Event("input", { bubbles: true }));
       field.focus();
+      const clip = remoteLetterClips.get(letter);
+      const player = document.querySelector("#alphabetAudio");
+      if (clip && player) {
+        if (selectedLetterUrl) URL.revokeObjectURL(selectedLetterUrl);
+        selectedLetterUrl = URL.createObjectURL(clip);
+        player.src = selectedLetterUrl;
+        player.disabled = false;
+        player.play().catch(() => {});
+      }
     });
     alphabetGrid.append(button);
   });
@@ -44,6 +53,8 @@ let currentBlob = null;
 let currentUrl = null;
 let samples = [];
 let recordingStartedAt = 0;
+let remoteLetterClips = new Map();
+let selectedLetterUrl = null;
 
 const DB_NAME = "yezidi-voice-ai";
 const STORE = "samples";
@@ -113,6 +124,38 @@ textInput.addEventListener("input", () => {
   updateButtons();
 });
 
+async function loadRemoteAlphabet() {
+  try {
+    if (!window.JSZip) throw new Error("ZIP library unavailable");
+    const response = await fetch("./yezidi-alphabet-40-audio-clips.zip");
+    if (!response.ok) throw new Error("Alphabet audio archive could not be loaded");
+    const archive = await JSZip.loadAsync(await response.arrayBuffer());
+    const manifestFile = archive.file("letters.json");
+    if (!manifestFile) throw new Error("Alphabet manifest missing");
+    const manifest = JSON.parse(await manifestFile.async("string"));
+    const clips = new Map();
+    for (const item of manifest.letters || []) {
+      const file = archive.file(item.file);
+      if (!file) continue;
+      const bytes = await file.async("uint8array");
+      clips.set(item.letter, new Blob([bytes], { type: "audio/mpeg" }));
+    }
+    if (clips.size !== 40) throw new Error("Not all 40 alphabet clips were found");
+    remoteLetterClips = clips;
+    const player = document.querySelector("#alphabetAudio");
+    if (player) player.disabled = false;
+    const note = document.querySelector("#alphabetAudioNote");
+    if (note) note.textContent = "𐺇𐺦𐺢";
+    const speechNote = document.querySelector("#speechNote");
+    if (speechNote) speechNote.textContent = "𐺏𐺌𐺡𐺀𐺢";
+    setState("𐺇𐺦𐺢");
+  } catch (error) {
+    const note = document.querySelector("#alphabetAudioNote");
+    if (note) note.textContent = "𐺑𐺦𐺍𐺨";
+    console.error("Yezidi alphabet audio load failed:", error);
+  }
+}
+
 let playbackToken = 0;
 function normalizeSpokenText(value) {
   return String(value || "").normalize("NFC").trim().replace(/\\s+/gu, " ");
@@ -167,7 +210,11 @@ async function playSavedText() {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
-  const clips = tokens.map(part => part === " " ? null : findSavedAudio(part));
+  const clips = tokens.map(part => {
+    if (part === " ") return null;
+    const saved = findSavedAudio(part);
+    return saved ? saved.blob : remoteLetterClips.get(part) || null;
+  });
   const missing = tokens.filter((part, index) => part !== " " && !clips[index]);
   if (missing.length) {
     setState("𐺑𐺦𐺍𐺨");
@@ -181,7 +228,7 @@ async function playSavedText() {
       await new Promise(resolve => setTimeout(resolve, 130));
       continue;
     }
-    const url = URL.createObjectURL(clips[i].blob);
+    const url = URL.createObjectURL(clips[i]);
     const player = new Audio(url);
     try {
       await player.play();
@@ -270,6 +317,7 @@ $("#save").addEventListener("click", async () => {
     if (currentUrl) URL.revokeObjectURL(currentUrl);
     currentUrl = null;
     await loadSamples();
+loadRemoteAlphabet();
     setState("𐺈𐺀𐺛");
   } catch (error) {
     setState("𐺙𐺌𐺍𐺢𐺌𐺞");
