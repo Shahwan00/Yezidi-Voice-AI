@@ -83,15 +83,11 @@ textInput.addEventListener("input", () => {
 $("#speak").addEventListener("click", () => {
   const value = textInput.value.trim();
   if (!value) return;
-  if (!("speechSynthesis" in window)) {
-    setState("𐺇𐺦𐺢");
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(value);
-  utterance.lang = "und";
-  window.speechSynthesis.speak(utterance);
+  // Do not pass Yezidi-script text to the browser default voice. Most browsers
+  // have no verified Yezidi voice and otherwise silently read it as Arabic,
+  // English, or another installed language. Wait for the dedicated Yezidi TTS model.
   setState("𐺑𐺨𐺢𐺟");
+  window.alert("لا يوجد حتى الآن محرك صوت إيزيدي متصل بالموقع. نطق المتصفح الافتراضي يقرأ النص بلغة أخرى، لذلك أوقفنا التشغيل الخاطئ. سنفعّل الزر بعد تجهيز نموذج النطق الإيزيدي.");
 });
 
 $("#record").addEventListener("click", async () => {
