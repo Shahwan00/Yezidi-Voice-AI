@@ -26,15 +26,7 @@ if (alphabetGrid) {
       field.setRangeText(letter, start, end, "end");
       field.dispatchEvent(new Event("input", { bubbles: true }));
       field.focus();
-      const clip = remoteLetterClips.get(letter);
-      const player = document.querySelector("#alphabetAudio");
-      if (clip && player) {
-        if (selectedLetterUrl) URL.revokeObjectURL(selectedLetterUrl);
-        selectedLetterUrl = URL.createObjectURL(clip);
-        player.src = selectedLetterUrl;
-        player.disabled = false;
-        player.play().catch(() => {});
-      }
+
     });
     alphabetGrid.append(button);
   });
@@ -156,94 +148,76 @@ async function loadRemoteAlphabet() {
   }
 }
 
-let playbackToken = 0;
-function normalizeSpokenText(value) {
-  return String(value || "").normalize("NFC").trim().replace(/\s+/gu, " ");
-}
-function findSavedAudio(value) {
-  const target = normalizeSpokenText(value);
-  return [...samples].reverse().find(sample => normalizeSpokenText(sample.text) === target);
-}
-function tokenizeAlphabet(value) {
-  const letters = [...YEZIDI_ALPHABET].sort((a, b) => [...b].length - [...a].length);
-  const chars = [...value.normalize("NFC")];
-  const tokens = [];
+// User-supplied Yezidi-script to Kurmanji-Latin reading map.
+// Where one glyph was assigned more than once in the supplied table,
+// the first explicit Latin assignment is used.
+const YEZIDI_TO_KURMANJI = new Map([
+  ["𐺀", "a"], ["𐺁", "b"], ["𐺂", "p"], ["𐺃", "p"],
+  ["𐺄", "t"], ["𐺆", "c"], ["𐺇", "ç"], ["𐺈", "ç"],
+  ["𐺉", "h"], ["𐺊", "x"], ["𐺋", "d"], ["𐺌", "i"],
+  ["𐺍", "r"], ["𐺎", "rr"], ["𐺏", "z"], ["𐺐", "j"],
+  ["𐺑", "s"], ["𐺒", "ş"], ["𐺓", "s"], ["𐺕", "t"],
+  ["𐺗", ""], ["𐺘", "xw"], ["𐺙", "f"], ["𐺛", "v"],
+  ["𐺜", "q"], ["𐺝", "k"], ["𐺞", "g"], ["𐺟", "g"],
+  ["𐺠", "l"], ["𐺡", "m"], ["𐺢", "n"], ["𐺣", "w"],
+  ["𐺤", "w"], ["𐺥", "o"], ["𐺦", "e"], ["𐺧", "h"],
+  ["𐺨", "y"], ["𐺩", "ê"], ["𐺰", "ll"], ["𐺱", "î"],
+  ["𐺣𐺣", "w"]
+]);
+
+function yezidiToKurmanji(text) {
+  const units = [...YEZIDI_TO_KURMANJI.keys()].sort((a, b) => [...b].length - [...a].length);
+  const chars = [...String(text || "").normalize("NFC")];
+  let output = "";
   for (let i = 0; i < chars.length;) {
-    if (/\s/u.test(chars[i])) {
-      tokens.push(" ");
+    if (/\\s/u.test(chars[i])) {
+      output += " ";
       i++;
       continue;
     }
-    const match = letters.find(letter => chars.slice(i, i + [...letter].length).join("") === letter);
+    const match = units.find(unit => chars.slice(i, i + [...unit].length).join("") === unit);
     if (!match) return null;
-    tokens.push(match);
+    output += YEZIDI_TO_KURMANJI.get(match);
     i += [...match].length;
   }
-  return tokens;
+  return output.replace(/\\s+/gu, " ").trim();
 }
-async function playSavedText() {
-  const value = normalizeSpokenText(textInput.value);
-  if (!value) return;
-  const token = ++playbackToken;
-  const exact = findSavedAudio(value);
-  if (exact) {
-    const url = URL.createObjectURL(exact.blob);
-    const player = new Audio(url);
-    setState("𐺏𐺌𐺡𐺀𐺢");
-    try {
-      await player.play();
-      await new Promise(resolve => {
-        player.onended = resolve;
-        player.onerror = resolve;
-      });
-    } catch (error) {
-      setState("𐺙𐺌𐺍𐺢𐺌𐺞");
-    } finally {
-      URL.revokeObjectURL(url);
-      if (token === playbackToken) setState("𐺇𐺦𐺢");
-    }
-    return;
-  }
 
-  const tokens = tokenizeAlphabet(value);
-  if (!tokens) {
+function findKurmanjiVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find(voice => /^ku([_-]|$)/i.test(voice.lang)) || null;
+}
+
+function playSavedText() {
+  const original = String(textInput.value || "").normalize("NFC").trim();
+  if (!original) return;
+  const kurmanjiText = yezidiToKurmanji(original);
+  if (kurmanjiText === null) {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
-  const clips = tokens.map(part => {
-    if (part === " ") return null;
-    const saved = findSavedAudio(part);
-    return saved ? saved.blob : remoteLetterClips.get(part) || null;
-  });
-  const missing = tokens.filter((part, index) => part !== " " && !clips[index]);
-  if (missing.length) {
+  if (!kurmanjiText) {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
-
-  setState("𐺏𐺌𐺡𐺀𐺢");
-  for (let i = 0; i < tokens.length; i++) {
-    if (token !== playbackToken) return;
-    if (tokens[i] === " ") {
-      await new Promise(resolve => setTimeout(resolve, 130));
-      continue;
-    }
-    const url = URL.createObjectURL(clips[i]);
-    const player = new Audio(url);
-    try {
-      await player.play();
-      await new Promise(resolve => {
-        player.onended = resolve;
-        player.onerror = resolve;
-      });
-    } catch (error) {
-      URL.revokeObjectURL(url);
-      if (token === playbackToken) setState("𐺙𐺌𐺍𐺢𐺌𐺞");
-      return;
-    }
-    URL.revokeObjectURL(url);
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    setState("𐺑𐺦𐺍𐺨");
+    return;
   }
-  if (token === playbackToken) setState("𐺇𐺦𐺢");
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(kurmanjiText);
+  utterance.lang = "ku";
+  const voice = findKurmanjiVoice();
+  if (!voice) {
+    setState("𐺑𐺦𐺍𐺨");
+    return;
+  }
+  utterance.voice = voice;
+  utterance.onstart = () => setState("𐺏𐺌𐺡𐺀𐺢");
+  utterance.onend = () => setState("𐺇𐺦𐺢");
+  utterance.onerror = () => setState("𐺑𐺦𐺍𐺨");
+  window.speechSynthesis.speak(utterance);
 }
 $("#speak").addEventListener("click", playSavedText);
 
