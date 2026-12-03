@@ -1,19 +1,31 @@
 # Yezidi Voice AI
 
-A starter website for collecting aligned Yezidi-script text and voice recordings.
+𐺩𐺏𐺨𐺋𐺨
 
-## Features
-- Yezidi Unicode text entry and Noto Serif Yezidi font.
-- Browser microphone recording.
-- Pairs each audio sample with its exact transcript.
-- Exports audio files and a metadata JSON file.
-- No audio is uploaded to a server by this prototype.
+A browser prototype for collecting carefully aligned Yezidi-script transcripts and consented voice recordings.
 
-## Important
-This is not yet an AI text-to-speech model. Browser speech synthesis is only a diagnostic and is not verified for Yezidi pronunciation. To read unseen sentences in the speaker's voice, we must prepare a reviewed dataset, train or fine-tune a suitable multilingual TTS model, and deploy a separate inference service.
+## Current prototype
+
+- Yezidi Unicode text entry with the Noto Serif Yezidi font.
+- Browser microphone recording over HTTPS or localhost.
+- Local sample storage in IndexedDB, so samples persist across page reloads on the same browser and device.
+- Per-sample playback and ZIP export containing audio files and `metadata.json`.
+- The browser speech button is a diagnostic only. It is not a Yezidi TTS model and its pronunciation is not verified.
+
+## Privacy and consent
+
+Recordings are stored in the user's browser until exported. They are not uploaded to GitHub or any server by this static site. Do not commit personal voice recordings to a public repository. Obtain informed, explicit permission before recording or using anyone else's voice.
 
 ## GitHub Pages
-Repository Settings → Pages → Deploy from a branch → choose main and /(root) → Save. Microphone recording requires HTTPS; GitHub Pages supports HTTPS.
 
-## Recording advice
-Use a quiet room, consistent microphone distance, natural pace, and one short sentence per sample. The transcript must exactly match the spoken text. Ask a fluent Yezidi speaker to review transcripts and pronunciation. Obtain consent before collecting anyone else's voice.
+In repository Settings → Pages, select deployment from branch, choose `main` and `/(root)`, then save. Microphone access requires HTTPS; GitHub Pages provides HTTPS.
+
+## Dataset workflow
+
+1. Enter one spoken utterance in Yezidi script.
+2. Record that utterance in a quiet room, at a consistent microphone distance and natural pace.
+3. Listen to the recording and verify that the transcript exactly matches what was spoken.
+4. Save the pair, then export a ZIP backup.
+5. Have a fluent speaker review spelling, dialect consistency, and alignment before using the data for model training.
+
+A short recording set is not enough to promise a reliable voice model. A later text-to-speech system will require a larger reviewed dataset, selection and fine-tuning of a suitable multilingual TTS architecture, GPU training/inference infrastructure, and a separate backend or inference endpoint. This static GitHub Pages project does not train or host that model.
