@@ -212,6 +212,25 @@ async function playSavedText() {
   const original = String(textInput.value || "").normalize("NFC").trim();
   if (!original) return;
 
+  // For a single alphabet glyph, play the speaker's uploaded pronunciation clip.
+  const recordedLetter = remoteLetterClips.get(original);
+  if (recordedLetter) {
+    const letterPlayer = document.querySelector("#alphabetAudio");
+    if (letterPlayer) {
+      if (selectedLetterUrl) URL.revokeObjectURL(selectedLetterUrl);
+      selectedLetterUrl = URL.createObjectURL(recordedLetter);
+      letterPlayer.src = selectedLetterUrl;
+      letterPlayer.disabled = false;
+      try {
+        await letterPlayer.play();
+        setState("𐺏𐺌𐺡𐺀𐺢");
+      } catch (error) {
+        setState("𐺑𐺦𐺍𐺨");
+      }
+      return;
+    }
+  }
+
   const kurmanjiText = yezidiToKurmanji(original);
   if (kurmanjiText === null || !kurmanjiText) {
     setState("𐺑𐺦𐺍𐺨");
