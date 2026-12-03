@@ -10,8 +10,11 @@ A browser prototype for collecting carefully aligned Yezidi-script transcripts a
 - Browser microphone recording over HTTPS or localhost.
 - Local sample storage in IndexedDB, so samples persist across page reloads on the same browser and device.
 - Per-sample playback and ZIP export containing audio files and `metadata.json`.
+- Hosted alphabet audio archive with a manifest mapping each of the 40 letters to its recorded clip.
 - No Kurmanji transliteration or Kurmanji/Turkish speech fallback is loaded by the main interface.
-- The speak button remains intentionally inactive until a genuine Yezidi pronunciation engine is available. The browser's generic speech synthesis is not a verified Yezidi voice.
+- The 40 supplied alphabet pronunciations are loaded from `yezidi-alphabet-40-audio-clips.zip` and played directly; typed letters can be spoken by joining their recorded clips.
+- A locally saved full-word or full-sentence recording takes priority when its transcript matches exactly.
+- This is playback of supplied recordings, not a generative text-to-speech model; words without a matching recording are assembled from letter clips.
 
 ## Privacy and consent
 
