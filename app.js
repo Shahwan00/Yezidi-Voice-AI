@@ -158,7 +158,7 @@ async function loadRemoteAlphabet() {
 
 let playbackToken = 0;
 function normalizeSpokenText(value) {
-  return String(value || "").normalize("NFC").trim().replace(/\\s+/gu, " ");
+  return String(value || "").normalize("NFC").trim().replace(/\s+/gu, " ");
 }
 function findSavedAudio(value) {
   const target = normalizeSpokenText(value);
@@ -169,7 +169,7 @@ function tokenizeAlphabet(value) {
   const chars = [...value.normalize("NFC")];
   const tokens = [];
   for (let i = 0; i < chars.length;) {
-    if (/\\s/u.test(chars[i])) {
+    if (/\s/u.test(chars[i])) {
       tokens.push(" ");
       i++;
       continue;
