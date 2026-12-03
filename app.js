@@ -218,13 +218,6 @@ async function playSavedText() {
     return;
   }
 
-  if (window.location.hostname.endsWith("github.io")) {
-    setState("𐺑𐺦𐺍𐺨");
-    const note = document.querySelector("#speechNote");
-    if (note) note.textContent = "𐺑𐺨𐺢𐺟";
-    return;
-  }
-
   try {
     window.speechSynthesis?.cancel();
     generatedSpeechAudio.pause();
@@ -252,8 +245,36 @@ async function playSavedText() {
     setState("𐺏𐺌𐺡𐺀𐺢");
   } catch (error) {
     console.error("Kurmanji TTS playback failed:", error);
-    setState("𐺑𐺦𐺍𐺨");
+    playBrowserFallback(kurmanjiText);
   }
+}
+
+function playBrowserFallback(kurmanjiText) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    setState("𐺑𐺦𐺍𐺨");
+    const note = document.querySelector("#speechNote");
+    if (note) note.textContent = "𐺑𐺨𐺢𐺟";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(kurmanjiText);
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(item => /^(ku|kmr)([_-]|$)/i.test(item.lang))
+    || voices.find(item => /^(tr|en)([_-]|$)/i.test(item.lang));
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  } else {
+    utterance.lang = "en-US";
+  }
+  utterance.onstart = () => {
+    setState("𐺏𐺌𐺡𐺀𐺢");
+    const note = document.querySelector("#speechNote");
+    if (note) note.textContent = "𐺑𐺨𐺢𐺟";
+  };
+  utterance.onend = () => setState("𐺇𐺦𐺢");
+  utterance.onerror = () => setState("𐺑𐺦𐺨");
+  window.speechSynthesis.speak(utterance);
 }
 $("#speak").addEventListener("click", playSavedText);
 
@@ -462,3 +483,4 @@ function buildZip(files) {
 }
 
 loadSamples();
+loadRemoteAlphabet();
