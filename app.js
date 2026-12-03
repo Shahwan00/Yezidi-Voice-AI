@@ -47,6 +47,8 @@ let samples = [];
 let recordingStartedAt = 0;
 let remoteLetterClips = new Map();
 let selectedLetterUrl = null;
+let generatedSpeechUrl = null;
+const generatedSpeechAudio = new Audio();
 
 const DB_NAME = "yezidi-voice-ai";
 const STORE = "samples";
@@ -209,28 +211,49 @@ async function waitForKurmanjiVoice() {
 async function playSavedText() {
   const original = String(textInput.value || "").normalize("NFC").trim();
   if (!original) return;
+
   const kurmanjiText = yezidiToKurmanji(original);
   if (kurmanjiText === null || !kurmanjiText) {
     setState("𐺑𐺦𐺍𐺨");
     return;
   }
-  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+
+  if (window.location.hostname.endsWith("github.io")) {
     setState("𐺑𐺦𐺍𐺨");
+    const note = document.querySelector("#speechNote");
+    if (note) note.textContent = "𐺑𐺨𐺢𐺟";
     return;
   }
-  const voice = await waitForKurmanjiVoice();
-  if (!voice) {
+
+  try {
+    window.speechSynthesis?.cancel();
+    generatedSpeechAudio.pause();
+    const response = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: kurmanjiText })
+    });
+
+    if (!response.ok) {
+      let detail = {};
+      try { detail = await response.json(); } catch (_) {}
+      throw new Error(detail.error || "Speech generation failed.");
+    }
+
+    const audioBlob = await response.blob();
+    if (!audioBlob.size) throw new Error("The speech service returned empty audio.");
+
+    if (generatedSpeechUrl) URL.revokeObjectURL(generatedSpeechUrl);
+    generatedSpeechUrl = URL.createObjectURL(audioBlob);
+    generatedSpeechAudio.src = generatedSpeechUrl;
+    generatedSpeechAudio.onended = () => setState("𐺇𐺦𐺢");
+    generatedSpeechAudio.onerror = () => setState("𐺑𐺦𐺍𐺨");
+    await generatedSpeechAudio.play();
+    setState("𐺏𐺌𐺡𐺀𐺢");
+  } catch (error) {
+    console.error("Kurmanji TTS playback failed:", error);
     setState("𐺑𐺦𐺍𐺨");
-    return;
   }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(kurmanjiText);
-  utterance.lang = voice.lang || "ku";
-  utterance.voice = voice;
-  utterance.onstart = () => setState("𐺏𐺌𐺡𐺀𐺢");
-  utterance.onend = () => setState("𐺇𐺦𐺢");
-  utterance.onerror = () => setState("𐺑𐺦𐺍𐺨");
-  window.speechSynthesis.speak(utterance);
 }
 $("#speak").addEventListener("click", playSavedText);
 
