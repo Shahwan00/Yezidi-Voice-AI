@@ -12,9 +12,9 @@ A browser prototype for collecting carefully aligned Yezidi-script transcripts a
 - Per-sample playback and ZIP export containing audio files and `metadata.json`.
 - Hosted alphabet audio archive with a manifest mapping each of the 40 letters to its recorded clip.
 - No Kurmanji transliteration or Kurmanji/Turkish speech fallback is loaded by the main interface.
-- The 40 supplied alphabet pronunciations are loaded from `yezidi-alphabet-40-audio-clips.zip` and played directly; typed letters can be spoken by joining their recorded clips.
-- A locally saved full-word or full-sentence recording takes priority when its transcript matches exactly.
-- This is playback of supplied recordings, not a generative text-to-speech model; words without a matching recording are assembled from letter clips.
+- Text is entered in Yezidi script and transliterated using the supplied Yezidi-to-Kurmanji letter mapping.
+- The speak button requests a Kurmanji (`ku`) speech voice from the browser. A compatible Kurmanji voice must be installed and exposed by the device/browser; otherwise speech playback cannot start.
+- This is browser speech synthesis over the mapped Latin text, not a custom trained Yezidi or Kurmanji voice model.
 
 ## Privacy and consent
 
