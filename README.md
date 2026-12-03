@@ -2,34 +2,42 @@
 
 𐺩𐺏𐺨𐺋𐺨
 
-A browser prototype for collecting carefully aligned Yezidi-script transcripts and consented voice recordings.
+A browser prototype for entering Yezidi-script text, mapping it to Kurmanji Latin text, and generating Kurmanji speech.
 
-## Current prototype
+## Current features
 
 - Yezidi Unicode text entry with the Noto Serif Yezidi font.
-- Browser microphone recording over HTTPS or localhost.
-- Local sample storage in IndexedDB, so samples persist across page reloads on the same browser and device.
-- Per-sample playback and ZIP export containing audio files and `metadata.json`.
-- Hosted alphabet audio archive with a manifest mapping each of the 40 letters to its recorded clip.
-- No Kurmanji transliteration or Kurmanji/Turkish speech fallback is loaded by the main interface.
-- Text is entered in Yezidi script and transliterated using the supplied Yezidi-to-Kurmanji letter mapping.
-- The speak button requests a Kurmanji (`ku`) speech voice from the browser. A compatible Kurmanji voice must be installed and exposed by the device/browser; otherwise speech playback cannot start.
-- This is browser speech synthesis over the mapped Latin text, not a custom trained Yezidi or Kurmanji voice model.
+- Yezidi-to-Kurmanji transliteration using the mapping supplied for this project.
+- Real Kurmanji text-to-speech through the KurdishTTS API, using a server-side proxy.
+- Browser microphone recording, local IndexedDB storage, per-sample playback, and ZIP export.
+- Alphabet audio archive with a manifest mapping the 40 letters to recorded clips.
+
+## Deploying speech generation
+
+GitHub Pages is static hosting and cannot safely store a private TTS API key. The `api/tts.js` serverless function is intended to run on Vercel; the frontend calls the same-origin `/api/tts` endpoint.
+
+1. Import this GitHub repository into a Vercel project and deploy it.
+2. Create a free account at KurdishTTS and generate a **TTS API key** in Settings → API.
+3. In Vercel → Project → Settings → Environment Variables, add:
+   - `KURDISH_TTS_API_KEY`: your private KurdishTTS TTS key.
+   - `APP_ORIGIN`: the exact deployed site origin, for example `https://your-project.vercel.app` (no trailing slash).
+   - Optional `KURDISH_TTS_SPEAKER_ID`: a Kurmanji speaker available to your API plan. The default is `kurmanji_6`.
+4. Redeploy after adding the variables.
+
+Never put the API key in `app.js`, `index.html`, or any public GitHub file. The free provider tier has usage limits (including a 500-character maximum per request); the provider may require a plan upgrade if its quota or voice entitlement is exceeded.
+
+The GitHub Pages URL does not run the serverless function. Use the Vercel deployment URL for the working TTS button. The GitHub Pages site can remain available as a static preview.
 
 ## Privacy and consent
 
-Recordings are stored in the user's browser until exported. They are not uploaded to GitHub or any server by this static site. Do not commit personal voice recordings to a public repository. Obtain informed, explicit permission before recording or using anyone else's voice.
-
-## GitHub Pages
-
-In repository Settings → Pages, select deployment from branch, choose `main` and `/(root)`, then save. Microphone access requires HTTPS; GitHub Pages provides HTTPS.
+Voice recordings are stored in the user's browser until exported. The speech text sent to KurdishTTS is processed by that external provider to generate audio. Do not send sensitive text. Review the provider's privacy terms before production use. Obtain informed, explicit permission before recording or using anyone else's voice.
 
 ## Dataset workflow
 
-1. Enter one spoken utterance in Yezidi script.
-2. Record that utterance in a quiet room, at a consistent microphone distance and natural pace.
-3. Listen to the recording and verify that the transcript exactly matches what was spoken.
+1. Enter one utterance in Yezidi script.
+2. Record it in a quiet room, at a consistent microphone distance and natural pace.
+3. Listen and verify the transcript.
 4. Save the pair, then export a ZIP backup.
-5. Have a fluent speaker review spelling, dialect consistency, and alignment before using the data for model training.
+5. Have a fluent speaker review spelling, dialect consistency, and alignment before using data for model training.
 
-A short recording set is not enough to promise a reliable voice model. A later text-to-speech system will require a larger reviewed dataset, selection and fine-tuning of a suitable multilingual TTS architecture, GPU training/inference infrastructure, and a separate backend or inference endpoint. This static GitHub Pages project does not train or host that model.
+This project does not train a custom Yezidi voice model. It uses a third-party Kurmanji voice to read the mapped Latin text.
