@@ -21,7 +21,7 @@ GitHub Pages is static hosting and cannot safely store a private TTS API key. Th
 3. In Vercel → Project → Settings → Environment Variables, add:
    - `KURDISH_TTS_API_KEY`: your private KurdishTTS TTS key.
    - `APP_ORIGIN`: the exact deployed site origin, for example `https://your-project.vercel.app` (no trailing slash).
-   - Optional `KURDISH_TTS_SPEAKER_ID`: a Kurmanji speaker available to your API plan. The default is `kurmanji_6`.
+   - Optional `KURDISH_TTS_SPEAKER_ID`: a Kurmanji speaker available to your API plan. The default is `kurmanji_6` (v3 catalog).
 4. Redeploy after adding the variables.
 
 Never put the API key in `app.js`, `index.html`, or any public GitHub file. The free provider tier has usage limits (including a 500-character maximum per request); the provider may require a plan upgrade if its quota or voice entitlement is exceeded.
