@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="und" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="𐺩𐺏𐺨𐺋𐺨">
+  <title>𐺩𐺏𐺨𐺋𐺨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Yezidi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="mark" aria-hidden="true">𐺩</div>
+      <div class="brand">
+        <p class="eyebrow">𐺩𐺏𐺨𐺋𐺨</p>
+        <h1>𐺩𐺏𐺨𐺋𐺨</h1>
+        <p class="yezidi">𐺩𐺏𐺨𐺋𐺨</p>
+      </div>
+      <span class="status" id="statusBadge">𐺞𐺦𐺂𐺣𐺣</span>
+    </header>
+
+    <section class="panel" aria-labelledby="writeTitle">
+      <div class="heading"><span>𐺀𐺁</span><h2 id="writeTitle">𐺩𐺏𐺨</h2></div>
+      <label class="sr-only" for="text">𐺩𐺏𐺨</label>
+      <textarea id="text" data-yezidi-input dir="auto" lang="und" placeholder="𐺩𐺏𐺨𐺋𐺨" spellcheck="false"></textarea>
+      <div class="actions">
+        <small id="count" aria-live="polite">0</small>
+        <button id="speak" type="button" title="𐺏𐺌𐺡𐺀𐺢">▶</button>
+      </div>
+      <p class="note" id="speechNote">𐺑𐺨𐺢𐺟</p>
+    </section>
+
+    <section class="panel" aria-labelledby="recordTitle">
+      <div class="heading"><span>𐺂𐺃</span><h2 id="recordTitle">𐺋𐺦𐺛</h2></div>
+      <p class="note" id="recordHelp">𐺑𐺦𐺍𐺨</p>
+      <div class="actions recording-actions">
+        <button id="record" class="record" type="button" title="𐺂𐺒𐺄">●</button>
+        <button id="stop" type="button" disabled title="𐺠𐺌𐺢𐺟">■</button>
+        <button id="save" type="button" disabled title="𐺂𐺨">＋</button>
+      </div>
+      <p id="state" class="note" aria-live="polite">𐺇𐺦𐺢</p>
+      <audio id="audio" controls hidden></audio>
+      <div id="samples" aria-live="polite"></div>
+      <div class="actions">
+        <button id="export" class="export" type="button" disabled>↓</button>
+        <button id="clear" class="secondary" type="button" disabled>×</button>
+      </div>
+      <p class="note" id="privacyNote">𐺆𐺌𐺢𐺀𐺟</p>
+    </section>
+
+    <footer><span>𐺩𐺏𐺨𐺋𐺨</span><span>𐺩𐺏𐺨</span></footer>
+  </main>
+  <script src="yezidi-kurmanji.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
