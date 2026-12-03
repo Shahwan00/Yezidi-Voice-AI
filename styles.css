@@ -1,1 +1,27 @@
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#27385d,#0b1020 60%);color:#f5f6fb;font:15px system-ui,sans-serif;min-height:100vh}.shell{max-width:760px;margin:auto;padding:32px 18px}header{display:flex;align-items:center;gap:15px;margin:12px 0 28px}.mark{background:#1b2540;border:1px solid #53617b;border-radius:18px;padding:12px 18px;font:38px 'Noto Serif Yezidi',serif;color:#b9a2ff}.eyebrow{font-size:10px;letter-spacing:2px;color:#79e0c1;margin:0}h1{font-size:30px;margin:3px 0}.yezidi,footer span{font:22px 'Noto Serif Yezidi',serif;color:#b9a2ff;margin:0}.status{margin-left:auto;color:#f5c46a;border:1px solid #46516a;border-radius:20px;padding:7px 10px;font-size:11px}.panel{background:#151f33;border:1px solid #2b3a54;border-radius:20px;padding:22px;margin:16px 0}.heading{display:flex;align-items:center;gap:12px}.heading span{color:#79e0c1;font-size:12px}.heading h2{font:25px 'Noto Serif Yezidi',serif;margin:0 0 15px;color:#e6dcff}textarea{width:100%;min-height:140px;background:#0d1526;border:1px solid #394966;border-radius:14px;color:white;padding:16px;font:30px/1.8 'Noto Serif Yezidi',serif;resize:vertical}button{border:0;border-radius:11px;background:#b9a2ff;color:#171329;font-weight:bold;font-size:18px;padding:11px 18px;cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}.actions{display:flex;gap:10px;align-items:center;margin-top:12px}.actions small{margin-right:auto;color:#9aa8bd}.record{background:#51283d;color:#ffe1eb}.note{font-size:12px;line-height:1.7;color:#9aa8bd}audio{width:100%;margin-top:12px}#samples{display:grid;gap:8px;margin-top:12px}.sample{padding:10px;border:1px solid #2b3a54;border-radius:10px;font:18px 'Noto Serif Yezidi',serif;overflow-wrap:anywhere}.export{width:100%;margin-top:14px;background:#263650;color:white}footer{display:flex;justify-content:space-between;color:#71809a;font-size:10px;letter-spacing:2px;padding:20px 4px}footer span{font-size:17px}@media(max-width:500px){.shell{padding:20px 13px}.panel{padding:16px}h1{font-size:24px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at top,#27385d,#0b1020 60%);color:#f5f6fb;min-height:100vh}
+.shell{max-width:760px;margin:auto;padding:32px 18px}
+header{display:flex;align-items:center;gap:15px;margin:12px 0 28px}
+.mark{background:#1b2540;border:1px solid #53617b;border-radius:18px;padding:12px 18px;font:38px 'Noto Serif Yezidi',serif;color:#b9a2ff}
+.brand{min-width:0}.eyebrow{font-size:12px;letter-spacing:1px;color:#79e0c1;margin:0}
+h1{font:30px 'Noto Serif Yezidi',serif;margin:3px 0}.yezidi,footer span{font:22px 'Noto Serif Yezidi',serif;color:#b9a2ff;margin:0}
+.status{margin-inline-start:auto;color:#f5c46a;border:1px solid #46516a;border-radius:20px;padding:7px 10px;font:15px 'Noto Serif Yezidi',serif;white-space:nowrap}
+.panel{background:#151f33;border:1px solid #2b3a54;border-radius:20px;padding:22px;margin:16px 0}
+.heading{display:flex;align-items:center;gap:12px}.heading>span{color:#79e0c1;font-size:15px}.heading h2{font:25px 'Noto Serif Yezidi',serif;margin:0 0 15px;color:#e6dcff}
+textarea{display:block;width:100%;min-height:140px;background:#0d1526;border:1px solid #394966;border-radius:14px;color:white;padding:16px;font:30px/1.8 'Noto Serif Yezidi',serif;resize:vertical;text-align:start}
+textarea:focus,button:focus-visible{outline:2px solid #79e0c1;outline-offset:3px}
+button{border:0;border-radius:11px;background:#b9a2ff;color:#171329;font-weight:bold;font-size:18px;padding:11px 18px;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:10px;align-items:center;margin-top:12px}.actions small{margin-inline-end:auto;color:#9aa8bd}
+.record{background:#51283d;color:#ffe1eb}.secondary{background:#263650;color:white}
+.note{font:16px/1.9 'Noto Serif Yezidi',serif;color:#aab7ca;margin:12px 0 0}
+audio{width:100%;margin-top:12px}
+#samples{display:grid;gap:8px;margin-top:12px}
+.sample{padding:10px;border:1px solid #2b3a54;border-radius:10px;font:18px 'Noto Serif Yezidi',serif;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
+.sample-text{flex:1;white-space:pre-wrap}.sample audio{width:100%;max-width:220px}
+.export{flex:1;background:#263650;color:white}
+footer{display:flex;justify-content:space-between;color:#8b9bb4;font-size:14px;padding:20px 4px}
+footer span{font-size:17px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:500px){.shell{padding:20px 13px}.panel{padding:16px}h1{font-size:24px}.sample{flex-direction:column;align-items:stretch}}
