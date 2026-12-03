@@ -113,15 +113,92 @@ textInput.addEventListener("input", () => {
   updateButtons();
 });
 
-$("#speak").addEventListener("click", () => {
-  const value = textInput.value.trim();
+let playbackToken = 0;
+function normalizeSpokenText(value) {
+  return String(value || "").normalize("NFC").trim().replace(/\\s+/gu, " ");
+}
+function findSavedAudio(value) {
+  const target = normalizeSpokenText(value);
+  return [...samples].reverse().find(sample => normalizeSpokenText(sample.text) === target);
+}
+function tokenizeAlphabet(value) {
+  const letters = [...YEZIDI_ALPHABET].sort((a, b) => [...b].length - [...a].length);
+  const chars = [...value.normalize("NFC")];
+  const tokens = [];
+  for (let i = 0; i < chars.length;) {
+    if (/\\s/u.test(chars[i])) {
+      tokens.push(" ");
+      i++;
+      continue;
+    }
+    const match = letters.find(letter => chars.slice(i, i + [...letter].length).join("") === letter);
+    if (!match) return null;
+    tokens.push(match);
+    i += [...match].length;
+  }
+  return tokens;
+}
+async function playSavedText() {
+  const value = normalizeSpokenText(textInput.value);
   if (!value) return;
-  // Do not pass Yezidi-script text to the browser default voice. Most browsers
-  // have no verified Yezidi voice and otherwise silently read it as Arabic,
-  // English, or another installed language. Wait for the dedicated Yezidi TTS model.
-  setState("𐺑𐺨𐺢𐺟");
-  window.alert("لا يوجد حتى الآن محرك صوت إيزيدي متصل بالموقع. نطق المتصفح الافتراضي يقرأ النص بلغة أخرى، لذلك أوقفنا التشغيل الخاطئ. سنفعّل الزر بعد تجهيز نموذج النطق الإيزيدي.");
-});
+  const token = ++playbackToken;
+  const exact = findSavedAudio(value);
+  if (exact) {
+    const url = URL.createObjectURL(exact.blob);
+    const player = new Audio(url);
+    setState("𐺏𐺌𐺡𐺀𐺢");
+    try {
+      await player.play();
+      await new Promise(resolve => {
+        player.onended = resolve;
+        player.onerror = resolve;
+      });
+    } catch (error) {
+      setState("𐺙𐺌𐺍𐺢𐺌𐺞");
+    } finally {
+      URL.revokeObjectURL(url);
+      if (token === playbackToken) setState("𐺇𐺦𐺢");
+    }
+    return;
+  }
+
+  const tokens = tokenizeAlphabet(value);
+  if (!tokens) {
+    setState("𐺑𐺦𐺍𐺨");
+    return;
+  }
+  const clips = tokens.map(part => part === " " ? null : findSavedAudio(part));
+  const missing = tokens.filter((part, index) => part !== " " && !clips[index]);
+  if (missing.length) {
+    setState("𐺑𐺦𐺍𐺨");
+    return;
+  }
+
+  setState("𐺏𐺌𐺡𐺀𐺢");
+  for (let i = 0; i < tokens.length; i++) {
+    if (token !== playbackToken) return;
+    if (tokens[i] === " ") {
+      await new Promise(resolve => setTimeout(resolve, 130));
+      continue;
+    }
+    const url = URL.createObjectURL(clips[i].blob);
+    const player = new Audio(url);
+    try {
+      await player.play();
+      await new Promise(resolve => {
+        player.onended = resolve;
+        player.onerror = resolve;
+      });
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      if (token === playbackToken) setState("𐺙𐺌𐺍𐺢𐺌𐺞");
+      return;
+    }
+    URL.revokeObjectURL(url);
+  }
+  if (token === playbackToken) setState("𐺇𐺦𐺢");
+}
+$("#speak").addEventListener("click", playSavedText);
 
 $("#record").addEventListener("click", async () => {
   try {
