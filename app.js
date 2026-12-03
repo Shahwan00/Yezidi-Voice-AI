@@ -157,7 +157,7 @@ const YEZIDI_TO_KURMANJI = new Map([
   ["𐺉", "h"], ["𐺊", "x"], ["𐺋", "d"], ["𐺌", "i"],
   ["𐺍", "r"], ["𐺎", "rr"], ["𐺏", "z"], ["𐺐", "j"],
   ["𐺑", "s"], ["𐺒", "ş"], ["𐺓", "s"], ["𐺕", "t"],
-  ["𐺗", ""], ["𐺘", "xw"], ["𐺙", "f"], ["𐺛", "v"],
+  ["𐺗", "ʿ"], ["𐺘", "xw"], ["𐺙", "f"], ["𐺛", "v"],
   ["𐺜", "q"], ["𐺝", "k"], ["𐺞", "g"], ["𐺟", "g"],
   ["𐺠", "l"], ["𐺡", "m"], ["𐺢", "n"], ["𐺣", "w"],
   ["𐺤", "w"], ["𐺥", "o"], ["𐺦", "e"], ["𐺧", "h"],
@@ -185,7 +185,7 @@ function yezidiToKurmanji(text) {
 
 function findKurmanjiVoice() {
   if (!("speechSynthesis" in window)) return null;
-  return window.speechSynthesis.getVoices().find(voice => /^ku([_-]|$)/i.test(voice.lang)) || null;
+  return window.speechSynthesis.getVoices().find(voice => /^(ku|kmr)([_-]|$)/i.test(voice.lang)) || null;
 }
 
 async function waitForKurmanjiVoice() {
