@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         text,
         speaker_id: process.env.KURDISH_TTS_SPEAKER_ID || "kurmanji_6",
-        model_version: "v4",
+        model_version: "v3",
         format: "mp3"
       })
     });
