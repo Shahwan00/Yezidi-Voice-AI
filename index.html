@@ -4,65 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="𐺩𐺏𐺨𐺋𐺨">
-  <title>𐺩𐺏𐺨𐺋𐺨</title>
+  <meta name="description" content="Yezidi Voice AI — write Yezidi text and listen to its Kurmanji pronunciation.">
+  <title>Yezidi Voice AI</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Yezidi&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="shell">
-    <header>
-      <div class="mark" aria-hidden="true">𐺩</div>
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">𐺩</div>
       <div class="brand">
-        <p class="eyebrow">𐺩𐺏𐺨𐺋𐺨</p>
-        <h1>𐺩𐺏𐺨𐺋𐺨</h1>
-        <p class="yezidi">𐺩𐺏𐺨𐺋𐺨</p>
+        <p class="eyebrow">YEZIDI LANGUAGE TOOLS</p>
+        <h1>Yezidi Voice AI</h1>
+        <p class="brand-subtitle">قارئ النص الإيزيدي</p>
       </div>
-      <span class="status" id="statusBadge">𐺞𐺦𐺂𐺣𐺣</span>
+      <span class="status" id="statusBadge">جاهز للاستماع</span>
     </header>
 
-    <section class="panel alphabet-panel" aria-labelledby="alphabetTitle">
-      <div class="heading"><span>𐺀𐺁</span><h2 id="alphabetTitle">𐺀𐺁𐺃𐺂</h2></div>
-      <p class="note" id="alphabetHelp">𐺉𐺦𐺍𐺗𐺨</p>
-      <div class="alphabet-grid" id="alphabetGrid" aria-label="𐺀𐺁𐺃𐺂"></div>
-      <div class="alphabet-audio">
-        <div class="audio-heading">𐺋𐺦𐺑𐺄</div>
-        <audio id="alphabetAudio" controls preload="none" disabled></audio>
-        <p class="note" id="alphabetAudioNote">𐺑𐺨𐺢𐺟</p>
+    <section class="translator" aria-label="قارئ النص الإيزيدي">
+      <div class="language-bar">
+        <div class="language-choice">
+          <span class="language-dot"></span>
+          <span>النص الإيزيدي</span>
+        </div>
+        <div class="swap-icon" aria-hidden="true">⇄</div>
+        <div class="language-choice target-language">
+          <span class="language-dot"></span>
+          <span>النطق الكرمانجي</span>
+        </div>
       </div>
-    </section>
 
-    <section class="panel" aria-labelledby="writeTitle">
-      <div class="heading"><span>𐺀𐺁</span><h2 id="writeTitle">𐺩𐺏𐺨</h2></div>
-      <label class="sr-only" for="text">𐺩𐺏𐺨</label>
-      <textarea id="text" data-yezidi-input dir="auto" lang="und" placeholder="𐺩𐺏𐺨𐺋𐺨" spellcheck="false"></textarea>
-      <div class="actions">
-        <small id="count" aria-live="polite">0</small>
-        <button id="speak" type="button" title="𐺏𐺌𐺡𐺀𐺢">▶</button>
+      <div class="input-area">
+        <label class="sr-only" for="text">اكتب النص الإيزيدي</label>
+        <textarea id="text" data-yezidi-input dir="auto" lang="und" placeholder="اكتب أو الصق النص الإيزيدي هنا…" spellcheck="false"></textarea>
+        <div class="input-footer">
+          <small id="count" aria-live="polite">0</small>
+          <span>اكتب النص الذي تريد الاستماع إليه</span>
+        </div>
       </div>
-      <p class="note" id="speechNote">𐺑𐺨𐺢𐺟</p>
-    </section>
 
-    <section class="panel" aria-labelledby="recordTitle">
-      <div class="heading"><span>𐺂𐺃</span><h2 id="recordTitle">𐺋𐺦𐺛</h2></div>
-      <p class="note" id="recordHelp">𐺑𐺦𐺍𐺨</p>
-      <div class="actions recording-actions">
-        <button id="record" class="record" type="button" title="𐺂𐺒𐺄">●</button>
-        <button id="stop" type="button" disabled title="𐺠𐺌𐺢𐺟">■</button>
-        <button id="save" type="button" disabled title="𐺂𐺨">＋</button>
+      <div class="translation-actions">
+        <p class="note" id="speechNote">اكتب النص الإيزيدي ثم اضغط على زر الاستماع.</p>
+        <button id="speak" type="button" class="speak-button">
+          <span aria-hidden="true">▶</span>
+          <span>استمع إلى النطق</span>
+        </button>
       </div>
-      <p id="state" class="note" aria-live="polite">𐺇𐺦𐺢</p>
+      <p class="note status-note" id="state" aria-live="polite">جاهز</p>
       <audio id="audio" controls hidden></audio>
-      <div id="samples" aria-live="polite"></div>
-      <div class="actions">
-        <button id="export" class="export" type="button" disabled>↓</button>
-        <button id="clear" class="secondary" type="button" disabled>×</button>
-      </div>
-      <p class="note" id="privacyNote">𐺆𐺌𐺢𐺀𐺟</p>
+      <div id="samples" aria-live="polite" hidden></div>
     </section>
 
-    <footer><span>𐺩𐺏𐺨𐺋𐺨</span><span>𐺩𐺏𐺨</span></footer>
+    <section class="recording-tools" aria-label="أدوات التسجيل الشخصية">
+      <details>
+        <summary>أدوات التسجيل الصوتي الشخصية</summary>
+        <p class="note" id="recordHelp">سجّل نطقك واحفظه لهذا النص على جهازك.</p>
+        <div class="actions recording-actions">
+          <button id="record" class="record" type="button" title="بدء التسجيل">●</button>
+          <button id="stop" type="button" disabled title="إيقاف التسجيل">■</button>
+          <button id="save" type="button" disabled title="حفظ التسجيل">＋</button>
+        </div>
+        <p class="note" id="privacyNote">تُحفظ التسجيلات محلياً في هذا المتصفح.</p>
+        <div class="actions">
+          <button id="export" class="export" type="button" disabled>تصدير التسجيلات</button>
+          <button id="clear" class="secondary" type="button" disabled>مسح</button>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      <span>YEZIDI VOICE AI</span>
+      <span>صوت اللغة الإيزيدية</span>
+    </footer>
   </main>
+  <audio id="alphabetAudio" controls preload="none" disabled hidden></audio>
+  <div id="alphabetGrid" hidden aria-hidden="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="app.js"></script>
 </body>
