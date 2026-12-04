@@ -212,6 +212,28 @@ async function playSavedText() {
   const original = String(textInput.value || "").normalize("NFC").trim();
   if (!original) return;
 
+  // Play a user-recorded exact phrase/word first; this preserves correct pronunciation
+  // and the speaker's voice instead of relying on approximate letter transliteration.
+  const normalizedTranscript = value => String(value || "").normalize("NFC").trim().replace(/\\s+/gu, " ");
+  const exactSample = [...samples].reverse().find(sample =>
+    normalizedTranscript(sample.text) === normalizedTranscript(original)
+  );
+  if (exactSample?.blob) {
+    try {
+      if (generatedSpeechUrl) URL.revokeObjectURL(generatedSpeechUrl);
+      generatedSpeechUrl = URL.createObjectURL(exactSample.blob);
+      generatedSpeechAudio.pause();
+      generatedSpeechAudio.src = generatedSpeechUrl;
+      generatedSpeechAudio.onended = () => setState("𐺇𐺦𐺢");
+      generatedSpeechAudio.onerror = () => setState("𐺑𐺦𐺍𐺨");
+      await generatedSpeechAudio.play();
+      setState("𐺏𐺌𐺡𐺀𐺢");
+      return;
+    } catch (error) {
+      console.error("Saved pronunciation playback failed:", error);
+    }
+  }
+
   // For a single alphabet glyph, play the speaker's uploaded pronunciation clip.
   const recordedLetter = remoteLetterClips.get(original);
   if (recordedLetter) {
