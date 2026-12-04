@@ -51,8 +51,6 @@
         </button>
       </div>
       <p class="note status-note" id="state" aria-live="polite">جاهز</p>
-      <audio id="audio" controls hidden></audio>
-      <div id="samples" aria-live="polite" hidden></div>
     </section>
 
     <section class="recording-tools" aria-label="أدوات التسجيل الشخصية">
@@ -64,6 +62,8 @@
           <button id="stop" type="button" disabled title="إيقاف التسجيل">■</button>
           <button id="save" type="button" disabled title="حفظ التسجيل">＋</button>
         </div>
+        <audio id="audio" controls hidden></audio>
+        <div id="samples" aria-live="polite"></div>
         <p class="note" id="privacyNote">تُحفظ التسجيلات محلياً في هذا المتصفح.</p>
         <div class="actions">
           <button id="export" class="export" type="button" disabled>تصدير التسجيلات</button>
