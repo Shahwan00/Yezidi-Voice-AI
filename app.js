@@ -278,14 +278,17 @@ function playBrowserFallback(kurmanjiText) {
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(kurmanjiText);
   const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find(item => /^(ku|kmr)([_-]|$)/i.test(item.lang))
-    || voices.find(item => /^(tr|en)([_-]|$)/i.test(item.lang));
-  if (voice) {
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-  } else {
-    utterance.lang = "en-US";
+  // Never substitute Turkish or English for Kurmanji: that produced visibly
+  // incorrect phonetics for the user's transliterated Yezidi text.
+  const voice = voices.find(item => /^(ku|kmr)([_-]|$)/i.test(item.lang));
+  if (!voice) {
+    setState("𐺑𐺦𐺍𐺨");
+    const note = document.querySelector("#speechNote");
+    if (note) note.textContent = "Kurmanji voice unavailable on this device. Configure the KurdishTTS API on Vercel.";
+    return;
   }
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
   utterance.onstart = () => {
     setState("𐺏𐺌𐺡𐺀𐺢");
     const note = document.querySelector("#speechNote");
