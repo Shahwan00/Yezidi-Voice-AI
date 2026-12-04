@@ -53,6 +53,14 @@
       <p class="note status-note" id="state" aria-live="polite">جاهز</p>
     </section>
 
+    <section class="phrase-library" aria-label="العبارات الإيزيدية المسجلة">
+      <details>
+        <summary>العبارات المسجلة بصوتي</summary>
+        <p id="phraseStatus" class="note">جارٍ تحميل العبارات الصوتية…</p>
+        <div id="phraseList"></div>
+      </details>
+    </section>
+
     <section class="recording-tools" aria-label="أدوات التسجيل الشخصية">
       <details>
         <summary>أدوات التسجيل الصوتي الشخصية</summary>
@@ -81,5 +89,6 @@
   <div id="alphabetGrid" hidden aria-hidden="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="app.js"></script>
+  <script src="phrases.js"></script>
 </body>
 </html>
